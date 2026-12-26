@@ -194,12 +194,12 @@ def distribution(
             "Pandas DataFrame was passed (Series expected). "
             "Only first column will be used."
         )
-        returns = returns.copy()
-        returns.columns = map(str.lower, returns.columns)
-        if len(returns.columns) > 1 and "close" in returns.columns:
-            returns = returns["close"]
-        else:
-            returns = returns[returns.columns[0]]
+        position = next(
+            (i for i, label in enumerate(returns.columns)
+             if isinstance(label, str) and label.lower() == "close"),
+            0,
+        )
+        returns = returns.iloc[:, position].copy()
 
     # Choose aggregation function based on compounded parameter
     apply_fnc = comp if compounded else _np.sum
@@ -3218,12 +3218,12 @@ def monthly_returns(returns, eoy=True, compounded=True, prepare_returns=True):
             "Pandas DataFrame was passed (Series expected). "
             "Only first column will be used."
         )
-        returns = returns.copy()
-        returns.columns = map(str.lower, returns.columns)
-        if len(returns.columns) > 1 and "close" in returns.columns:
-            returns = returns["close"]
-        else:
-            returns = returns[returns.columns[0]]
+        position = next(
+            (i for i, label in enumerate(returns.columns)
+             if isinstance(label, str) and label.lower() == "close"),
+            0,
+        )
+        returns = returns.iloc[:, position].copy()
 
     if prepare_returns:
         returns = _utils._prepare_returns(returns)
