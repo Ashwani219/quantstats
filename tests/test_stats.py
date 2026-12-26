@@ -271,3 +271,23 @@ class TestEdgeCases:
         result = stats.sharpe(df)
         assert isinstance(result, pd.Series)
         assert len(result) == 2
+
+
+@pytest.mark.parametrize("columns", [[0], [0, "Close"], ["other", "other"]])
+def test_report_column_selection(columns):
+    dates = pd.to_datetime(["2025-01-02", "2025-02-03"])
+    frame = pd.DataFrame([[0.01, 0.03], [-0.02, 0.04]], index=dates)
+    frame = frame.iloc[:, :len(columns)]
+    frame.columns = columns
+    original = frame.copy()
+    expected = frame.iloc[:, 1 if "Close" in columns else 0]
+
+    with pytest.warns(UserWarning, match="Pandas DataFrame"):
+        monthly = stats.monthly_returns(frame, prepare_returns=False)
+        distribution = stats.distribution(frame, prepare_returns=False)
+
+    pd.testing.assert_frame_equal(
+        monthly, stats.monthly_returns(expected, prepare_returns=False)
+    )
+    assert distribution == stats.distribution(expected, prepare_returns=False)
+    pd.testing.assert_frame_equal(frame, original)
